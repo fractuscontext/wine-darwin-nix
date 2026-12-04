@@ -1,5 +1,5 @@
-# SPDX-FileCopyrightText: None
-# SPDX-FileContributor: Claude (AI-generated)
+# SPDX-FileCopyrightText: 2026 Claire Tam <claire2026t@posteo.net>
+# SPDX-FileContributor: AI-assisted
 #
 # SPDX-License-Identifier: CC0-1.0
 
