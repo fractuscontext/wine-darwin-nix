@@ -27,4 +27,4 @@ To see FEX load, start an x86 program and search for `fex`. The DLL is `libwow64
 WINEDEBUG=+loaddll "$WINE" /path/to/program.exe 2>&1 | less
 ```
 
-If nothing shows up on `arm64` Wine, see [Build FEX](../README.md#build-fex).
+If nothing shows up on `arm64` Wine, see [Build FEX DLLs](../README.md).

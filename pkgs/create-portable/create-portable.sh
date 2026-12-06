@@ -67,6 +67,8 @@ for tool in function_grep.pl widl winebuild winecpp winedump wineg++ winegcc win
   rm -f "$stage/bin/$tool"
 done
 find "$stage/lib/wine" -name '*.a' -delete
+# The Nix packages' versioned names (wine_11_23-winecfg) call into /nix/store
+rm -f "$stage"/bin/wine_*-*
 
 unixLib="$stage/lib/wine/$arch-unix"
 # The Wine recipes link the libraries Wine dlopens by name into <arch>-unix, pointing

@@ -172,12 +172,19 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
           ARCH: ${{ needs.build.outputs.arch }}
         run: |
+          # The patches as they were at the built commit
+          patches="[community patches](https://github.com/$GH_REPO/tree/$GITHUB_SHA/pkgs/wine-patches)"
           if [ "$ARCH" = arm64 ]; then
             notes="Native ARM64 Wine with FEX for x86 programs. Needs macOS 27, and runs only with SIP off and amfi_get_out_of_my_way=1 (see the README)."
+            patched="DXMT (Direct3D 10 and 11 on Metal), WineMetalGL (OpenGL up to 4.6 on Metal), the CEF fixes Steam needs, CrossOver's and $patches"
+            plain="upstream Wine with FEX"
           else
             notes="x86_64 Wine, run under Rosetta 2. Needs macOS 15 or later."
+            patched="DXMT (Direct3D 10 and 11 on Metal, from Wine 11.19), the CEF fixes Steam needs, CrossOver's and $patches"
+            plain="upstream Wine"
           fi
-          notes+=" $TAG.zip is unpatched. $TAG-patched.zip adds DXMT and the patches that Steam needs, among others."
+          notes+=$'\n\n'"- **$TAG-patched.zip** (recommended): $patched"
+          notes+=$'\n'"- **$TAG.zip**: $plain"
           # The zips and WineTest reports, and the ccache that later runs restore
           gh run download "$GITHUB_RUN_ID" -n "$TAG-$GITHUB_RUN_ID" -n "ccache-$GITHUB_RUN_ID" -D output
           # (Re)create the release and its tag at the built commit

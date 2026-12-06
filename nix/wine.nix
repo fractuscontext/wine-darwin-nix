@@ -6,7 +6,8 @@
 #   wine_<major>_<minor>          unpatched
 #   wine_<major>_<minor>-patched  with DXMT and every patch in pkgs/wine-patches that applies
 # wine-unstable and wine-unstable-patched are the newest release.
-# Each also links bin/wine_<major>_<minor>[-patched]-wine to its bin/wine, so several can share a PATH.
+# Each also has every command in bin under its own name, bin/wine_<major>_<minor>[-patched]-<command>
+# (wine_11_23-patched-winecfg), so several can share a PATH.
 {
   pkgs,
   pkgs-x86_64,
@@ -66,12 +67,25 @@ let
           src
           ;
       };
-  # bin/wine_11_23-wine for wine_11_23, after the attribute name
+  # Every command in bin again under the package's name: bin/wine_11_23-winecfg for wine_11_23.
+  # Programs that run through wine (winecfg -> wine) get a generated script, because wine
+  # picks the program from the name it was started as; the rest are symlinks.
   alias =
     suffix: wine:
+    let
+      prefix = "wine_${lib.replaceStrings [ "." ] [ "_" ] wine.version}${suffix}";
+    in
     wine.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''
-        ln -s wine "$out/bin/wine_${lib.replaceStrings [ "." ] [ "_" ] wine.version}${suffix}-wine"
+        for command in "$out"/bin/*; do
+          name=$(basename "$command")
+          if [ -L "$command" ] && [ "$(readlink "$command")" = wine ]; then
+            printf '#!/bin/sh\nexec "%s" %s "$@"\n' "$out/bin/wine" "$name" > "$out/bin/${prefix}-$name"
+            chmod +x "$out/bin/${prefix}-$name"
+          else
+            ln -s "$name" "$out/bin/${prefix}-$name"
+          fi
+        done
       '';
     });
 
