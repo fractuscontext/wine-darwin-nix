@@ -93,7 +93,7 @@ Rebased from https://github.com/codeWonderland/neutron (MIT).
          [(WineWindow*)self.window windowDidDrawContent];
      }
  
-@@ -3607,6 +3653,51 @@
+@@ -3607,6 +3653,73 @@
      });
  }
  
@@ -142,14 +142,7 @@ Rebased from https://github.com/codeWonderland/neutron (MIT).
 +    OnMainThread((dispatch_block_t)block);
 +}
 +
- @protocol WineMetalSwapChain <NSObject>
- 
- - (CAMetalLayer*) layer;
-@@ -3659,6 +3750,28 @@
- 
- @end
- 
-+/* The layer a CAContextSwapChain exports: its bounds follow the drawable size the renderer sets
++/* The layer the offscreen swapchain exports: its bounds follow the drawable size the renderer sets
 + * (DXMT's ResizeBuffers, a recreated Vulkan swapchain), so the host shows the whole frame at
 + * its new size. */
 +@interface WineRemoteMetalLayer : CAMetalLayer
@@ -171,9 +164,9 @@ Rebased from https://github.com/codeWonderland/neutron (MIT).
 +
 +@end
 +
- @interface CAContextSwapChain : NSObject <WineMetalSwapChain>
- {
-     void* hwnd;
+ @protocol WineMetalSwapChain <NSObject>
+ 
+ - (CAMetalLayer*) layer;
 @@ -3686,7 +3799,7 @@
          return nil;
      }
