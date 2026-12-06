@@ -8,12 +8,16 @@
 # to change.
 #
 # A plain patch is a folder with patch.diff and a meta.nix holding an attribute set.
-# The dxmt patch also installs DXMT, so its meta.nix is a function that takes it and sets
-# `postInstall`.
+# The dxmt and winemetalgl patches also install DXMT and WineMetalGL, so their meta.nix is a
+# function that takes what it installs and sets `postInstall`.
 #
 # Returns { <folder name> = { name; patches; postInstall; description; source; ranges;
 # versions; }; }
-{ lib, dxmt }:
+{
+  lib,
+  dxmt,
+  winemetalgl ? null,
+}:
 
 let
   folders = lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./.);
@@ -30,7 +34,7 @@ let
       patches = lib.optional (builtins.pathExists diff) diff;
       postInstall = "";
     }
-    // (if lib.isFunction meta then meta { inherit dxmt; } else meta)
+    // (if lib.isFunction meta then meta { inherit dxmt winemetalgl; } else meta)
     // {
       inherit name;
     };

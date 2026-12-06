@@ -6,6 +6,7 @@
 #   wine_<major>_<minor>          unpatched
 #   wine_<major>_<minor>-patched  with DXMT and every patch in pkgs/wine-patches that applies
 # wine-unstable and wine-unstable-patched are the newest release.
+# Each also links bin/wine_<major>_<minor>[-patched]-wine to its bin/wine, so several can share a PATH.
 {
   pkgs,
   pkgs-x86_64,
@@ -15,6 +16,8 @@
   # DXMT for x86_64 Wine, and the one for ARM64 Wine
   dxmtPrebuilt,
   dxmtFromSource,
+  # WineMetalGL for ARM64 Wine
+  winemetalgl,
 }:
 
 let
@@ -45,6 +48,7 @@ let
             dxmtFromSource.i386
           ];
         };
+        inherit winemetalgl;
         inherit
           fex
           version
@@ -62,24 +66,37 @@ let
           src
           ;
       };
-  wines = map build releases;
+  # bin/wine_11_23-wine for wine_11_23, after the attribute name
+  alias =
+    suffix: wine:
+    wine.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        ln -s wine "$out/bin/wine_${lib.replaceStrings [ "." ] [ "_" ] wine.version}${suffix}-wine"
+      '';
+    });
+
+  # Unaliased, so the patched build's postInstall doesn't add the unpatched alias as well
+  rawWines = map build releases;
+  wines = map (alias "") rawWines;
 
   # Patches that no longer apply to a new release are skipped
-  patch = wine: (wine.tryPatches (ps: ps.all)).overrideAttrs { pname = "wine-patched"; };
+  patch =
+    wine: alias "-patched" ((wine.tryPatches (ps: ps.all)).overrideAttrs { pname = "wine-patched"; });
 
-  packagesFor = name: wine: {
+  packagesFor = name: raw: wine: {
     ${name} = wine;
-    "${name}-patched" = patch wine;
+    "${name}-patched" = patch raw;
   };
 in
 {
   packages =
     lib.mergeAttrsList (
       lib.zipListsWith (
-        release: packagesFor "wine_${lib.replaceStrings [ "." ] [ "_" ] release.version}"
-      ) releases wines
+        release: raw:
+        packagesFor "wine_${lib.replaceStrings [ "." ] [ "_" ] release.version}" raw (alias "" raw)
+      ) releases rawWines
     )
-    // packagesFor "wine-unstable" (lib.last wines);
+    // packagesFor "wine-unstable" (lib.last rawWines) (lib.last wines);
 
   newestArm64 = lib.last wines;
   newestX86_64 = lib.last (lib.filter (w: !isArm64 w.version) wines);

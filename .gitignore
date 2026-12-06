@@ -7,3 +7,4 @@ debug_suite/
 result
 # WineTest reports, e.g. from wine-checks-wrapper
 *.report
+result-*/

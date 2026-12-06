@@ -6,20 +6,22 @@
 # withPatches and .configure without copying them:
 #   passthru = { ... } // import ../../nix/wine-passthru.nix {
 #     inherit lib finalAttrs;
-#     inherit dxmt;
+#     inherit dxmt winemetalgl;
 #   };
-# dxmt is the DXMT that the dxmt patch installs.
+# dxmt and winemetalgl are what the dxmt and winemetalgl patches install; recipes whose
+# releases the winemetalgl patch doesn't cover (x86_64 Wine) leave winemetalgl out.
 {
   lib,
   finalAttrs,
   dxmt,
+  winemetalgl ? null,
 }:
 
 let
   inherit (import ./version-ranges.nix { inherit lib; }) accepts;
 
   # The optional patches in pkgs/wine-patches, by folder name
-  optionalPatches = import ../pkgs/wine-patches { inherit lib dxmt; };
+  optionalPatches = import ../pkgs/wine-patches { inherit lib dxmt winemetalgl; };
 in
 {
   # Names of the optional patches this build carries (see withPatches)

@@ -27,8 +27,9 @@
   pkgs-aarch64,
   version,
   src,
-  # What the dxmt patch installs
+  # What the dxmt and winemetalgl patches install
   dxmt,
+  winemetalgl,
   # Package providing lib/wine/aarch64-windows/libarm64ecfex.dll and libwow64fex.dll;
   # null leaves Wine's defaults, xtajit64.dll and xtajit.dll, which Wine doesn't ship
   fex ? null,
@@ -243,7 +244,12 @@ pkgs-aarch64.stdenvNoCC.mkDerivation (finalAttrs: {
   }
   # withPatches, extraPatches and .configure
   // import ../../nix/wine-passthru.nix {
-    inherit lib finalAttrs dxmt;
+    inherit
+      lib
+      finalAttrs
+      dxmt
+      winemetalgl
+      ;
   };
 
   meta = {

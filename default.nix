@@ -40,6 +40,7 @@ let
     fex = packages.fex_2611;
     dxmtPrebuilt = packages.dxmt_0_80;
     dxmtFromSource = packages.dxmt_0_81;
+    inherit (packages) winemetalgl;
   };
 
   packages =
@@ -49,6 +50,14 @@ let
       # version built from source that also works on ARM64 Wine
       dxmt_0_80 = callPackage ./pkgs/dxmt_0_80 { };
       dxmt_0_81 = callPackage ./pkgs/dxmt_0_81 { inherit ccacheConfig; };
+
+      # WineMetalGL runs OpenGL on Metal, for ARM64 Wine; any Wine 11.x source has the
+      # headers it needs. Clang 23, like ARM64 Wine: SDK 27's math.h takes NAN and INFINITY
+      # from the compiler's float.h (__need_infinity_nan) in C++20, which clang 21's lacks
+      winemetalgl = callPackage ./pkgs/winemetalgl {
+        inherit (pkgs.llvmPackages_23) stdenv;
+        wineSrc = wine.newestArm64.src;
+      };
 
       # What DXMT is built with: a Metal shader compiler, a Windows compiler that supports
       # ARM64EC, and LLVM 15 for each kind of Mac
