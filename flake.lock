@@ -146,6 +146,23 @@
         "url": "https://github.com/NixOS/nixpkgs"
       }
     },
+    "nixpkgs-fex": {
+      "locked": {
+        "lastModified": 1796662878,
+        "narHash": "sha256-x3F+2Uq1Ne5Bud/QxbteOpFJVPCxavQ8VmAoUXS/1E8=",
+        "ref": "master",
+        "rev": "ee4c489149a0751d8c019590ac7642778f19eeb7",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/NixOS/nixpkgs"
+      },
+      "original": {
+        "ref": "master",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/NixOS/nixpkgs"
+      }
+    },
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -153,6 +170,7 @@
         "mac-bundler": "mac-bundler",
         "nixpkgs": "nixpkgs",
         "nixpkgs-darwin": "nixpkgs-darwin",
+        "nixpkgs-fex": "nixpkgs-fex",
         "xcrun-metal": "xcrun-metal"
       }
     },

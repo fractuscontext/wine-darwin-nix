@@ -9,7 +9,7 @@
 #
 # The top-level default.nix merges this set into its packages. Its names come from
 # sources.json alone, so take callPackage from nixpkgs, not the repo's own, whose arguments
-# would depend on these names.
+# would depend on these names: from pkgs-fex, a nixpkgs with the ARM64EC MinGW platform.
 { lib, callPackage }:
 
 let

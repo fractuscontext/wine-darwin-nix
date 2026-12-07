@@ -39,7 +39,7 @@ jobs:
       - name: Keep Toolchains
         if: ${{ !cancelled() }}
         run: |
-          for attr in llvm_15-arm64 llvm-mingw mingw-w64 fex fex.runtimes dxmt_0_81.arm64 dxmt_0_81.i386 wine_11_23 winemetalgl; do
+          for attr in llvm_15-arm64 llvm-mingw mingw-w64 fex fex.toolchains dxmt_0_81.arm64 dxmt_0_81.i386 wine_11_23 winemetalgl; do
             nix build --max-jobs 0 --out-link "$RUNNER_TEMP/keep/$attr" ".#ccache.$attr" 2>/dev/null ||
               echo "$attr isn't in the store, not kept"
           done

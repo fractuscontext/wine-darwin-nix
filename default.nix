@@ -7,6 +7,9 @@
   pkgs ? import <nixpkgs> { },
   # Packages for x86_64 macOS, which nixpkgs dropped after 26.05
   pkgs-x86_64 ? throw "default.nix: pass pkgs-x86_64, an x86_64-darwin package set from nixpkgs 26.05 or earlier (e.g. nixpkgs-26.05-darwin)",
+  # The nixpkgs FEX is built from: it needs pkgsCross.mingw-ucrt-arm64ec
+  # (NixOS/nixpkgs#597544), which nixos-unstable doesn't have yet
+  pkgs-fex ? pkgs,
   # The packages of the flakes in ./nix-dylibbundler and ./xcrun-metal
   nix-dylibbundler ? null,
   xcrun-metal ? throw "default.nix: pass xcrun-metal, the package of the flake in ./xcrun-metal",
@@ -125,7 +128,7 @@ let
     # FEX, which runs x86 programs on ARM64 Wine: fex and fex_<version>
     // import ./pkgs/fex {
       inherit lib;
-      inherit (pkgs) callPackage;
+      inherit (pkgs-fex) callPackage;
     }
     // lib.optionalAttrs (nix-dylibbundler != null) {
       create-portable = callPackage ./pkgs/create-portable {

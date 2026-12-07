@@ -6,6 +6,9 @@
   inputs = {
     nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixos-unstable";
     nixpkgs-darwin.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-26.05-darwin";
+    # FEX's DLLs are built with pkgsCross.mingw-ucrt-arm64ec (NixOS/nixpkgs#597544), which
+    # isn't in nixos-unstable yet; once it is, this can follow nixpkgs
+    nixpkgs-fex.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=master";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -58,6 +61,7 @@
               {
                 inherit pkgs;
                 pkgs-x86_64 = inputs.nixpkgs-darwin.legacyPackages.x86_64-darwin;
+                pkgs-fex = inputs.nixpkgs-fex.legacyPackages.${system};
                 nix-dylibbundler = inputs.mac-bundler.packages.${system}.default;
                 xcrun-metal = inputs.xcrun-metal.packages.${system}.default;
               }
