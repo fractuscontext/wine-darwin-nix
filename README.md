@@ -57,7 +57,13 @@ xattr -dr com.apple.quarantine wine-*/    # Unquarantine binary
 > sudo nvram boot-args="amfi_get_out_of_my_way=1"    # then reboot
 > ```
 >
-> If you'd rather keep AMFI on, [allow only Wine](docs/amfi-debugging.md#keeping-amfi-on-allowlist-the-loader-by-cdhash) instead.
+> If you'd rather keep AMFI on, run `csrutil enable --without debug` in Recovery instead, then after every reboot:
+>
+> ```bash
+> sudo ./wine-*/bin/wine-amfi-allow    # allow only this Wine
+> ```
+>
+> See [`amfi-allow`](docs/amfi-debugging.md#a-amfi-allow-recommended) for details.
 
 ## Getting Started (for Nix users)
 
@@ -178,6 +184,7 @@ It builds from source with the same compilers as ARM64 Wine. Old games that ask 
 | **MoltenVK / KosmicKrisp / DXMT** | [Are the Vulkan and Direct3D 11 backends loaded?](docs/dxmt-verification.md) |
 | **Steam / CEF** | [Why does out-of-process GPU rendering fail?](docs/steam-cef-debugging.md) |
 | **AMFI & Wine 11.23 / 12.0+** | [Why is the ARM64 loader stopped with `Killed: 9`?](docs/amfi-debugging.md) |
+| **AMFI & 16K pages** | [Can 16K pages get around the cross-architecture entitlement?](docs/bypassing-4k-ent-w-16k.md) |
 | **Wine (winemac.drv)** | [How do we render at native Retina resolution?](docs/retina-debugging.md) |
 | **Wine (GnuTLS)** | [Why do TLS connections fail?](docs/gnutls-debugging.md) |
 | **Wine (GStreamer)** | [Why does prefix startup fail on `kernel32.dll` (`c0000135`)?](docs/gstreamer-debugging.md) |
