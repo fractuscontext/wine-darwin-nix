@@ -14,9 +14,9 @@ Set `WINE` to the Wine you want to test first. That's `result/bin/wine` after `n
 export WINE=./wine-<version>/bin/wine
 ```
 
-The `-patched` builds draw at full resolution in new prefixes, through the [`retina-mode`](../pkgs/wine-patches/retina-mode/) patch. To get it in a prefix that you made before, run `"$WINE" wineboot -u`.
+Wine draws at the scaled resolution, which looks blurry on a Retina display. Retina mode is off in every build here, as it is in CrossOver. In my testing, it makes some games the wrong size or puts the mouse in the wrong place, makes everything twice as big on a monitor that isn't Retina, and has games render at the full native resolution, which costs GPU time.
 
-Plain Wine draws at the scaled resolution, which looks blurry on a Retina display. To draw at full resolution, turn on Retina mode and double the DPI from 96 to 192, so that windows keep their usual size:
+To draw at full resolution anyway, turn on Retina mode and double the DPI from 96 to 192, so that windows keep their usual size:
 
 ```bash
 "$WINE" reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /t REG_SZ /d Y /f
@@ -24,4 +24,4 @@ Plain Wine draws at the scaled resolution, which looks blurry on a Retina displa
 "$(dirname "$WINE")/wineserver" -k    # closes every Windows program that's open
 ```
 
-This applies the next time you start Wine. If a game has the wrong size or the mouse is off, or everything looks twice as big on a monitor that isn't Retina, set `RetinaMode` back to `N` and `LogPixels` back to `96` the same way.
+This applies the next time you start Wine. To turn it off again, set `RetinaMode` back to `N` and `LogPixels` back to `96` the same way. Do that too in prefixes made or updated (`wineboot -u`) by a `-patched` build up to and including Wine 12.0-rc1, which turned Retina mode on by default.
