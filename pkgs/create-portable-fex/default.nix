@@ -11,7 +11,7 @@
   coreutils,
   findutils,
   zip,
-  # The FEX build to zip when -i isn't given (default.nix passes fex_2611)
+  # The FEX build to zip when -i isn't given (default.nix passes fex)
   fex,
 }:
 

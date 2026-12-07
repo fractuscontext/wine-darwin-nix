@@ -7,7 +7,7 @@
 # pkgs/wine-releases.json). 11.23 added ARM64 macOS support, which needs macOS 27, so
 # the Unix side is aarch64 and links against the same nixpkgs it builds with. The PE
 # side is ARM64X (arm64ec plus aarch64) and i386. x86 programs run through the
-# emulator DLLs passed as `fex` (pkgs/fex_2611): libarm64ecfex.dll runs x86_64
+# emulator DLLs passed as `fex` (pkgs/fex): libarm64ecfex.dll runs x86_64
 # programs and libwow64fex.dll 32-bit ones. Both are installed next to Wine's own DLLs
 # and set in wine.inf as the HKLM\Software\Microsoft\Wow64\amd64 and x86 emulators,
 # in place of Windows' xtajit64.dll and xtajit.dll.

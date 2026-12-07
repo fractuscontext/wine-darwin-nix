@@ -17,7 +17,6 @@
   stdenvNoCC,
   callPackage,
   fetchFromGitHub,
-  fetchpatch,
   writeShellScriptBin,
   symlinkJoin,
   cmake,
@@ -25,6 +24,10 @@
   python3,
   llvmPackages,
   pkgsCross,
+  # One entry of default.nix's releases
+  version,
+  hash,
+  rev,
 }:
 
 let
@@ -75,13 +78,13 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "fex";
-  version = "2611.1";
+  inherit version;
 
   src = fetchFromGitHub {
     owner = "FEX-Emu";
     repo = "FEX";
     tag = "FEX-${finalAttrs.version}";
-    hash = "sha256-+0h3cpHgLhkOZpp1IYF5fNWfgIoZ4vKGzNmctXAfzAI=";
+    inherit hash;
 
     # Only the submodules this build uses, as in nixpkgs' fex package; the test
     # binary repositories alone are hundreds of MB
@@ -103,34 +106,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       rm -r External/vixl/src/aarch32 External/vixl/test
     '';
   };
-
-  # From FEX's main branch after 2611.1, until the next release has them
-  patches = [
-    # WOW64: Enable AVX support. 2611.1 still turns AVX off for 32-bit programs; this
-    # passes the YMM registers through the XState area Wine 11.23 added
-    (fetchpatch {
-      url = "https://github.com/FEX-Emu/FEX/commit/5009290f7b3d9e4c806c4a264fc03479c0914d9d.patch";
-      hash = "sha256-ln0/TihxA6zxomnI7njCKrYpyOmcGku0/Yug2sQomfQ=";
-    })
-    # WINE: Fixes race on TerminateProcess. Wine's SIGQUIT could kill threads while
-    # they held FEX's locks
-    (fetchpatch {
-      url = "https://github.com/FEX-Emu/FEX/commit/71444c94bf15460350bd06a4654bd03a1007a0b0.patch";
-      hash = "sha256-8XyS2ihO9awxMKC7fPNXxTdGfhu6fSucSSplhLlangw=";
-    })
-    # Wow64: Fixes incorrect zext on syscalls. Some syscalls, Unix calls in
-    # particular, returned garbage in the upper bits (FEX issue #6145)
-    (fetchpatch {
-      url = "https://github.com/FEX-Emu/FEX/commit/07a51e7f6b28314647d9a58553d4ff073276960c.patch";
-      hash = "sha256-VEfI4FXzZKRhZrwWKDgzKzdkFi664znGaLQ0o5q8HzQ=";
-    })
-    # Fixes allocator bug. Three files used the wrong fmt::format and so the wrong
-    # allocator
-    (fetchpatch {
-      url = "https://github.com/FEX-Emu/FEX/commit/14a01eff70a98b16c1b36be316352ad3d3d99ceb.patch";
-      hash = "sha256-v9kBCaLAHnnfw9xBIm+XAqNHhuQafVklmrHkoWgLT/E=";
-    })
-  ];
 
   nativeBuildInputs = [
     cmake
@@ -177,7 +152,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     (lib.cmakeBool "FMT_MODULE" false)
     # The source has no .git to read these from
     (lib.cmakeFeature "OVERRIDE_VERSION" "FEX-${finalAttrs.version}")
-    (lib.cmakeFeature "OVERRIDE_HASH" "4f9c1f1e36443d22d7655477e34f51b95b685bf1")
+    (lib.cmakeFeature "OVERRIDE_HASH" rev)
     (lib.cmakeBool "BUILD_TESTING" false)
     (lib.cmakeBool "ENABLE_LTO" false)
     (lib.cmakeBool "ENABLE_ASSERTIONS" false)

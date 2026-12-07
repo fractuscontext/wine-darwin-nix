@@ -37,7 +37,7 @@ let
       stdenv
       stdenvArm64
       ;
-    fex = packages.fex_2611;
+    fex = packages.fex;
     dxmtPrebuilt = packages.dxmt_0_80;
     dxmtFromSource = packages.dxmt_0_81;
     inherit (packages) winemetalgl;
@@ -74,8 +74,8 @@ let
       };
 
       # FEX runs x86 programs on ARM64 Wine
-      fex_2611 = callPackage ./pkgs/fex_2611 { };
-      create-portable-fex = callPackage ./pkgs/create-portable-fex { fex = packages.fex_2611; };
+      fex = callPackage ./pkgs/fex { };
+      create-portable-fex = callPackage ./pkgs/create-portable-fex { inherit (packages) fex; };
 
       # Tools
       wine-checks-wrapper = callPackage ./pkgs/wine-checks-wrapper { };

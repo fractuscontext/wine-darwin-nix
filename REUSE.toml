@@ -12,6 +12,7 @@ path = [
     "nvfetcher.toml",
     "_sources/*",
     "pkgs/wine-releases.json",
+    "pkgs/fex/sources.json",
     "docs/index.html",
     "pkgs/**/*.tbd",
 

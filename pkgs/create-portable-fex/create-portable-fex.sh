@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Turns a FEX build (pkgs/fex_2611) into a portable zip for ARM64 Wine 11.23+ outside
+# Turns a FEX build (pkgs/fex) into a portable zip for ARM64 Wine 11.23+ outside
 # Nix. FEX's DLLs import only Wine's own DLLs, so nothing needs bundling: the zip holds
 # libarm64ecfex.dll (x86_64) and libwow64fex.dll (32-bit x86), a .reg file that points
 # HKLM\Software\Microsoft\Wow64\amd64 and x86 at them in place of xtajit64.dll and
@@ -14,7 +14,7 @@
 
 usage() {
   echo "Usage: create-portable-fex [-i STORE_PATH] -o FILE.zip"
-  echo "  -i  a FEX build (default: the fex_2611 this script was built with)"
+  echo "  -i  a FEX build (default: the fex this script was built with)"
   echo "  -o  zip to write; its top directory is the store path's name without the hash"
 }
 
