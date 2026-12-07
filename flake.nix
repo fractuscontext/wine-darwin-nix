@@ -34,7 +34,7 @@
       imports = [ inputs.git-hooks.flakeModule ];
 
       # Linux systems are here so GitHub's ubuntu-latest runners can evaluate the
-      # flake and run nvfetcher in the daily update workflow.
+      # flake and run wine-update in the daily update workflow.
       # Builds run on aarch64-darwin and target x86_64-darwin (pkgs-x86_64 below),
       # so x86_64-darwin is deliberately not a host system here.
       systems = [
@@ -95,7 +95,6 @@
 
             packages = with pkgs; [
               bashInteractive
-              nvfetcher
               git
               python3
             ];
@@ -103,8 +102,13 @@
             shellHook = config.pre-commit.shellHook;
           };
 
-          # Wine builds only on aarch64-darwin; the other systems exist for the dev shell
-          packages = lib.optionalAttrs (system == "aarch64-darwin") (wineDarwin { });
+          # Wine builds only on aarch64-darwin; the other systems get the dev shell and
+          # wine-update, for the daily update workflow
+          packages =
+            if system == "aarch64-darwin" then
+              wineDarwin { }
+            else
+              { wine-update = pkgs.callPackage ./nix/wine-update.nix { }; };
 
           # The same packages, but Wine and DXMT compile through ccache, which needs a folder
           # outside the Nix store (see nix/ccache-config.nix): nix build .#ccache.wine_11_22

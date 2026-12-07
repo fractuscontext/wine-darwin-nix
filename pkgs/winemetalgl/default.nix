@@ -24,7 +24,7 @@
   python3,
   apple-sdk_27,
   llvm-mingw,
-  # A Wine 11.x source tarball, for the headers the module's unix side includes
+  # A Wine source, unpacked or a tarball, for the headers the module's unix side includes
   wineSrc,
 }:
 
@@ -75,7 +75,12 @@ stdenv.mkDerivation (finalAttrs: {
 
     # The Wine module, against the headers of a Wine source tree
     mkdir wine-src
-    tar -xf ${wineSrc} -C wine-src --strip-components=1 --wildcards '*/include/*'
+    if [ -d ${wineSrc} ]; then
+      cp -R ${wineSrc}/include wine-src/
+      chmod -R u+w wine-src
+    else
+      tar -xf ${wineSrc} -C wine-src --strip-components=1 --wildcards '*/include/*'
+    fi
     UNIX_CC=$macCC scripts/build-wine-module-arm64.sh $PWD/wine-src $PWD/build/wine-module-arm64
 
     runHook postBuild

@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 This repo provides:
 
-- 11.23+: native ARM64 with FEX, no Rosetta needed
+- 11.23 / 12.0+: native ARM64 with FEX, no Rosetta needed
 - 11.0-11.22: Rosetta 2
 - Patched builds: Steam/CEF fixes, [DXMT](https://github.com/3Shain/dxmt) for D3D10/11, [WineMetalGL](https://github.com/metalsharp/WineMetalGL) for OpenGL up to 4.6
 
@@ -29,7 +29,7 @@ Proudly built with [![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&lo
 
 ### 1. Download what you need
 
-| | Wine 11.23+ | Wine 11.0 - 11.22 |
+| | Wine 11.23 / 12.0+ | Wine 11.0 - 11.22 |
 | :--- | :--- | :--- |
 | **Requirements** | macOS 27+ (Apple Silicon) | macOS 15 up to 27 |
 | **Architectiure** | Native ARM64, x86 via built-in [FEX-Emu](https://fex-emu.com/) | `darwin-x86_64` or Rosetta 2 |
@@ -50,7 +50,7 @@ xattr -dr com.apple.quarantine wine-*/    # Unquarantine binary
 ```
 
 > [!WARNING]
-> Wine 11.23+ won't start until you turn off SIP and AMFI, because it needs an entitlement that only Apple can grant:
+> Wine 11.23 / 12.0+ won't start until you turn off SIP and AMFI, because it needs an entitlement that only Apple can grant:
 >
 > ```bash
 > csrutil disable                                    # in Recovery
@@ -68,7 +68,7 @@ nix eval --json github:fractuscontext/wine-darwin-nix#packages.aarch64-darwin --
 ```
 
 - `wine_<major>_<minor>`: one Wine release, e.g. `wine_11_22`
-- `wine-unstable`: the newest release, currently 11.23. It moves with every release, so [use `ccache`](#build-wine) to rebuild faster
+- `wine-unstable`: the newest release, currently 12.0-rc1. It moves with every release, so [use `ccache`](#build-wine) to rebuild faster
 - Add `-patched` to either for the [patched build](#1-download-what-you-need), e.g. `wine_11_22-patched`
 
 You can try Wine before adding it into your environment. Wine is compiled on your Mac, so the first time takes a while:
@@ -114,7 +114,7 @@ wine_11_22.withPatches (ps: lib.remove ps.opengl-batch ps.all) # everything exce
 
 This part is for people who want to build Wine themselves: DevOps folks, people worried about supply-chain attacks in community builds, or anyone who enjoys suffering. To keep the whole repo as readable and one-click as possible (for future me), everything here is built with Nix. If you need to translate it back into an unreadable 800-line monolithic Bash script, please ask LLMs for help (I recommened Gemini or Claude btw) or consider learning (translation: copy and pasting) Nix.
 
-You need an Apple Silicon Mac with Nix. No Xcode is needed, and Rosetta 2 (for Wine 11.0 - 11.22) or turning off SIP and AMFI (for 11.23+, again, due to [4K pages and `com.apple.developer.cross-architecture-support`](./docs/amfi-debugging.md)) only matter when you run Wine, not when building it.
+You need an Apple Silicon Mac with Nix. No Xcode is needed, and Rosetta 2 (for Wine 11.0 - 11.22) or turning off SIP and AMFI (for 11.23 / 12.0+, again, due to [4K pages and `com.apple.developer.cross-architecture-support`](./docs/amfi-debugging.md)) only matter when you run Wine, not when building it.
 
 ### Build Wine
 
@@ -143,7 +143,7 @@ The zip has only what Wine needs to run (no headers or build tools), with every 
 
 ### Build FEX DLLs
 
-[FEX](https://fex-emu.com/) runs x86 programs on ARM64 Wine. Our 11.23+ builds include it already, so this is only for another ARM64 Wine built with `arm64ec` in `--enable-archs`:
+[FEX](https://fex-emu.com/) runs x86 programs on ARM64 Wine. Our 11.23 / 12.0+ builds include it already, so this is only for another ARM64 Wine built with `arm64ec` in `--enable-archs`:
 
 ```bash
 nix run .#create-portable-fex -- -o fex.zip && unzip fex.zip
@@ -162,7 +162,7 @@ DXMT's shaders need the GPU to compile, so keep `sandbox` off in `nix.conf`, whi
 
 ### Build WineMetalGL
 
-[WineMetalGL](https://github.com/metalsharp/WineMetalGL) runs OpenGL on Metal, and `-patched` Wine 11.23+ here already includes it in place of Wine's `opengl32`:
+[WineMetalGL](https://github.com/metalsharp/WineMetalGL) runs OpenGL on Metal, and `-patched` Wine 11.23 / 12.0+ here already includes it in place of Wine's `opengl32`:
 
 ```bash
 nix build .#winemetalgl
@@ -177,7 +177,7 @@ It builds from source with the same compilers as ARM64 Wine. Old games that ask 
 | **FEX / Rosetta** | [Is x86 code translated by FEX or Rosetta 2?](docs/fex-verification.md) |
 | **MoltenVK / KosmicKrisp / DXMT** | [Are the Vulkan and Direct3D 11 backends loaded?](docs/dxmt-verification.md) |
 | **Steam / CEF** | [Why does out-of-process GPU rendering fail?](docs/steam-cef-debugging.md) |
-| **AMFI & Wine 11.23+** | [Why is the ARM64 loader stopped with `Killed: 9`?](docs/amfi-debugging.md) |
+| **AMFI & Wine 11.23 / 12.0+** | [Why is the ARM64 loader stopped with `Killed: 9`?](docs/amfi-debugging.md) |
 | **Wine (winemac.drv)** | [How do we render at native Retina resolution?](docs/retina-debugging.md) |
 | **Wine (GnuTLS)** | [Why do TLS connections fail?](docs/gnutls-debugging.md) |
 | **Wine (GStreamer)** | [Why does prefix startup fail on `kernel32.dll` (`c0000135`)?](docs/gstreamer-debugging.md) |

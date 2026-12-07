@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-# A function, because it also installs DXMT: nix/wine.nix passes the one for this Wine
+# A function, because it also installs DXMT: each Wine series' default.nix passes the one for this Wine
 { dxmt, ... }:
 {
   description = "DXMT in place of Wine's builtin d3d DLLs, and Wine's side of it, so that Steam and other Chromium/CEF apps draw on the GPU";

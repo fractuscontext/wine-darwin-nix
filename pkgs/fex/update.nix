@@ -34,7 +34,7 @@ writeShellApplication {
           # An empty hash makes Nix fetch the source and print the hash it got
           hash=$(nix build --no-link --impure --expr "
             let p = (builtins.getFlake \"$repo\").packages.aarch64-darwin;
-            in ((builtins.head (builtins.attrValues p.fex.versions)).override {
+            in (p.fex.override {
               version = \"$version\"; rev = \"$rev\"; hash = \"\";
             }).src" 2>&1 | sed -n 's/^ *got: *//p' || true)
           if [ -z "$hash" ]; then

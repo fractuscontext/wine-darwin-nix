@@ -1,0 +1,22 @@
+server: Zero a new thread's inflight mach ports instead of clearing them.
+
+init_thread_structure() called thread_clear_mach_ports() on a freshly allocated
+thread, whose inflight_ports array still holds mem_alloc()'s 0x55 fill. Every entry
+looks like a valid port (0x55555555), so wineserver deallocates a port name it never
+owned. On macOS 27 that raises EXC_GUARD (GUARD_TYPE_MACH_PORT, INVALID_NAME) and
+kills wineserver as the first thread is created: Wine 12.0-rc1 can't create a prefix
+or start any program.
+
+Came in with 9b6b277d ("server: Support receiving mach ports from the clients").
+
+--- a/server/thread.c
++++ b/server/thread.c
+@@ -388,7 +388,7 @@
+ 
+     for (i = 0; i < MAX_INFLIGHT_FDS; i++)
+         thread->inflight[i].server = thread->inflight[i].client = -1;
+-    thread_clear_mach_ports( thread );
++    memset( thread->inflight_ports, 0, sizeof(thread->inflight_ports) );
+ }
+ 
+ static inline int is_thread_suspended( struct thread *thread )

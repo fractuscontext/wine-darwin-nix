@@ -9,10 +9,7 @@ path = [
     ".editorconfig",
     ".vscode/settings.json",
     ".github/dependabot.yml",
-    "nvfetcher.toml",
-    "_sources/*",
-    "pkgs/wine-releases.json",
-    "pkgs/fex/sources.json",
+    "pkgs/*/sources.json",
     "docs/index.html",
     "pkgs/**/*.tbd",
 

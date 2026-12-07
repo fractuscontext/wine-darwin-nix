@@ -2,12 +2,12 @@
 #
 # SPDX-License-Identifier: MIT
 
-# Daily: check for a new Wine 11 release. When there is one, bump the wine pin, move
-# the previous release to pkgs/wine-releases.json, commit that to main and start
-# release-build.yml, which releases it and tags the commit wine-<version>. No range edits are needed:
+# Daily: check for a new Wine release with wine-update (nix/wine-update.nix). When there is one,
+# commit the series' new pkgs/wine_<major>_0/sources.json to main and start release-build.yml,
+# which releases the newest release and tags the commit wine-<version>. No range edits are needed:
 # wine_<version>-patched tries every optional patch and skips the ones that no longer
 # apply (tryPatches in nix/wine-passthru.nix).
-# A push to main that moves the pin by hand (the tag job) is released too. Releases run
+# A push to main that adds a newer release by hand (the tag job) is released too. Releases run
 # on main, so that their Nix binary cache is saved where every later build can restore it.
 name: Update Sources
 
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [_sources/generated.json]
+    paths: ["pkgs/wine_*/sources.json"]
 
 permissions: {}
 
@@ -35,26 +35,23 @@ jobs:
 
       - uses: nixbuild/nix-quick-install-action@v35
 
-      - name: Update Pin
+      - name: Update Releases
         id: pin
         run: |
-          old=$(jq -c '.wine' _sources/generated.json)
+          # The newest release: the last one of the newest series that has any
+          newest() { printf '%s\n' pkgs/wine_*/sources.json | sort -V | xargs cat | jq -rs 'add | .[-1].version'; }
+          old=$(newest)
           for i in {1..5}; do
-            nix develop --command nvfetcher -c nvfetcher.toml --filter '^wine$' && break
+            nix run .#wine-update && break
             [ "$i" = 5 ] && exit 1
-            echo "nvfetcher: attempt $i/5 failed, retrying in 10 seconds..."
+            echo "wine-update: attempt $i/5 failed, retrying in 10 seconds..."
             sleep 10
           done
-          new=$(jq -r '.wine.version' _sources/generated.json)
-          if [ "$new" = "$(jq -r '.version' <<< "$old")" ]; then
+          new=$(newest)
+          if [ "$new" = "$old" ]; then
             echo "Wine $new is still the newest release, nothing to do"
             exit 0
           fi
-          # The previous release keeps its own package
-          jq --argjson o "$old" \
-            'if any(.[]; .version == $o.version) then . else . + [{version: $o.version, url: $o.src.url, hash: $o.src.sha256}] end' \
-            pkgs/wine-releases.json > "$RUNNER_TEMP/releases.json"
-          mv "$RUNNER_TEMP/releases.json" pkgs/wine-releases.json
           echo "version=$new" >> "$GITHUB_OUTPUT"
 
       - name: Commit, Tag and Release
@@ -67,7 +64,7 @@ jobs:
           git config core.hooksPath /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add _sources pkgs/wine-releases.json
+          git add pkgs/wine_*/sources.json
           git commit -m "chore(sources): bump wine to $VERSION"
           git push origin HEAD:main
           tag="wine-$VERSION"
@@ -99,12 +96,19 @@ jobs:
             echo "No earlier commit to compare with, nothing to release"
             exit 0
           fi
-          # Commits before the pin's rename call it wine-darwin
-          version() { git show "$1:_sources/generated.json" 2>/dev/null | jq -r '.["wine"].version // .["wine-darwin"].version // empty'; }
+          # The newest release: the last one of the newest series in pkgs/wine_<major>_0/sources.json,
+          # or in commits from before wine-update the nvfetcher pin (called wine-darwin before its
+          # rename)
+          version() {
+            git show "$1:_sources/generated.json" 2>/dev/null | jq -r '.["wine"].version // .["wine-darwin"].version // empty' | grep . ||
+              for f in $(git ls-tree --name-only "$1" pkgs/ | grep '^pkgs/wine_' | sort -V); do
+                git show "$1:$f/sources.json" 2>/dev/null || true
+              done | jq -rs 'add // [] | .[-1].version // empty'
+          }
           new=$(version HEAD)
           old=$(version "$BEFORE" || true)
           if [ -z "$new" ] || [ "$new" = "$old" ]; then
-            echo "wine pin unchanged (${new:-missing}), nothing to release"
+            echo "newest Wine unchanged (${new:-missing}), nothing to release"
             exit 0
           fi
 
