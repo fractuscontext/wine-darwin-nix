@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: MIT
 
 # Daily: check for a new Wine release with wine-update (nix/wine-update.nix). When there is one,
-# commit the series' new pkgs/wine_<major>_0/sources.json to main and start release-build.yml,
-# which releases the newest release and tags the commit wine-<version>. No range edits are needed:
-# wine_<version>-patched tries every optional patch and skips the ones that no longer
-# apply (tryPatches in nix/wine-passthru.nix).
-# A push to main that adds a newer release by hand (the tag job) is released too. Releases run
+# open a pull request that adds it to the series' pkgs/wine_<major>_0/sources.json (the bump
+# job). Merging it, or any push to main that adds a newer release, starts release-build.yml,
+# which releases the newest release and tags the commit wine-<version> (the tag job). No range
+# edits are needed: wine_<version>-patched tries every optional patch and skips the ones that no
+# longer apply (tryPatches in nix/wine-passthru.nix).
+# Pull requests opened with GITHUB_TOKEN start no workflows, so Check doesn't run on them, and
+# the repository has to allow GitHub Actions to create pull requests (Settings > Actions). Releases run
 # on main, so that their Nix binary cache is saved where every later build can restore it.
 name: Update Sources
 
@@ -27,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -54,25 +56,28 @@ jobs:
           fi
           echo "version=$new" >> "$GITHUB_OUTPUT"
 
-      - name: Commit, Tag and Release
+      - name: Open a Pull Request
         if: ${{ steps.pin.outputs.version }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.pin.outputs.version }}
         run: |
+          branch="update/wine-$VERSION"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            echo "::notice::A pull request for Wine $VERSION is already open"
+            exit 0
+          fi
           # Keep `nix develop` from running its pre-commit hooks on the bot's commit
           git config core.hooksPath /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
           git add pkgs/wine_*/sources.json
           git commit -m "chore(sources): bump wine to $VERSION"
-          git push origin HEAD:main
-          tag="wine-$VERSION"
-          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
-            echo "::notice::$tag already exists; run Release Build by hand to rebuild"
-            exit 0
-          fi
-          gh workflow run release-build.yml --ref main -f version="$VERSION" -f release=true
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(sources): bump wine to $VERSION" \
+            --body "Adds Wine $VERSION, found by \`nix run .#wine-update\`. Merging it starts Release Build for wine-$VERSION."
 
   tag:
     if: ${{ github.event_name == 'push' }}
