@@ -20,7 +20,7 @@
   # The Vulkan driver each line uses (its passthru.vulkanDriver): MoltenVK or KosmicKrisp
   x86_64VulkanDriver,
   aarch64VulkanDriver,
-  # Shipped in ARM64 zips as bin/wine-amfi-allow, see create-portable.sh
+  # Shipped in ARM64 zips, used by bin/run-this-before-wine (see create-portable.sh)
   amfi-allow,
 }:
 

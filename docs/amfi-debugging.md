@@ -122,10 +122,10 @@ nix run .#wine-loader-variants
 Thanks to [Lakr233](https://github.com/Lakr233) for writing amfi-allow, and to u/Aware-Bath7518 on Reddit for pointing us to it.
 
 1. In Recovery, run `csrutil enable --without debug` and reboot. Clear any old boot-args with `sudo nvram -d boot-args`.
-2. Allowlist the loader. With a downloaded zip, it comes with amfi-allow and a script that does this for its own loader:
+2. Allowlist the loader. With a downloaded zip, it comes with amfi-allow and `run-this-before-wine`, a script that does this for its own loader (after removing the download's quarantine):
 
 ```bash
-sudo ./wine-*/bin/wine-amfi-allow
+sudo ./wine-*/bin/run-this-before-wine
 
 ```
 
@@ -138,7 +138,7 @@ sudo "$(nix build --no-link --print-out-paths .#amfi-allow)/bin/amfi-allow" allo
 
 ```
 
-`sudo amfi-allow status` prints the current list (it needs root to read `amfid`); `sudo amfi-allow off` clears it. `wine-amfi-allow` takes the same `status`, `off` and `--hold N`.
+`sudo amfi-allow status` prints the current list (it needs root to read `amfid`); `sudo amfi-allow off` clears it. `run-this-before-wine` takes the same `status`, `off` and `--hold N`.
 
 Notes:
 

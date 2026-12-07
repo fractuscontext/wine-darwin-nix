@@ -128,27 +128,32 @@ if [ "$arch" = aarch64 ]; then
 fi
 
 # ARM64 Wine only starts with AMFI relaxed (docs/amfi-debugging.md). Nix users can
-# `nix run .#amfi-allow`; the zip gets amfi-allow itself and a script that allowlists
-# the zip's own loader, so nobody has to find the loader's path
+# `nix run .#amfi-allow`; the zip gets amfi-allow itself and run-this-before-wine, which
+# unquarantines the zip's files and allowlists its own loader, so nobody has to find the
+# loader's path. Quarantine can't be left out of the zip: the browser adds it on download
 if [ "$arch" = aarch64 ]; then
   install -Dm755 "$amfiAllow/bin/amfi-allow" "$stage/libexec/amfi-allow"
   install -Dm644 "$amfiAllow/share/licenses/amfi-allow/LICENSE" "$stage/share/licenses/amfi-allow/LICENSE"
-  cat > "$stage/bin/wine-amfi-allow" <<'EOF'
+  cat > "$stage/bin/run-this-before-wine" <<'EOF'
 #!/bin/sh
-# Lets this Wine's ARM64 loader start with AMFI on, using amfi-allow
-# (https://github.com/Lakr233/amfi-allow, MIT, see share/licenses/amfi-allow).
-# Run `csrutil enable --without debug` in Recovery first. The allowlist resets on reboot.
-#   sudo wine-amfi-allow             allow the loader until reboot
-#   sudo wine-amfi-allow --hold 60   allow it for 60 seconds
-#   sudo wine-amfi-allow status      show what amfi-allow sees
-#   sudo wine-amfi-allow off         clear the allowlist
+# Gets this Wine ready to start, after download and after every reboot:
+# 1. Removes the quarantine the browser put on the download, which makes macOS call
+#    wine.app "damaged".
+# 2. Lets this Wine's ARM64 loader start with AMFI on, using amfi-allow
+#    (https://github.com/Lakr233/amfi-allow, MIT, see share/licenses/amfi-allow).
+#    Run `csrutil enable --without debug` in Recovery first. The allowlist resets on reboot.
+#   sudo run-this-before-wine             allow the loader until reboot
+#   sudo run-this-before-wine --hold 60   allow it for 60 seconds
+#   sudo run-this-before-wine status      show what amfi-allow sees
+#   sudo run-this-before-wine off         clear the allowlist
 root=$(cd "$(dirname "$(realpath "$0")")/.." && pwd)
 case "${1-}" in
   status | off) exec "$root/libexec/amfi-allow" "$@" ;;
 esac
+xattr -dr com.apple.quarantine "$root"
 exec "$root/libexec/amfi-allow" allow "$@" "$root/lib/wine/aarch64-unix/wine.app/Contents/MacOS/wine"
 EOF
-  chmod 755 "$stage/bin/wine-amfi-allow"
+  chmod 755 "$stage/bin/run-this-before-wine"
 fi
 
 find "$stage" -exec touch -h -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +

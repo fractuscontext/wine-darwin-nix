@@ -39,31 +39,22 @@ Proudly built with [![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&lo
 | **Steam & CEF** | Working in `-patched.zip` (Metal GPU) | Working in `-patched.zip` (Metal GPU, 11.19+) |
 | **Download Link** | [![Download latest](https://img.shields.io/github/v/release/fractuscontext/wine-darwin-nix?label=download&logo=github)](https://github.com/fractuscontext/wine-darwin-nix/releases/latest) | [![Download wine-11.22](https://img.shields.io/badge/download-wine--11.22-blue?logo=github)](https://github.com/fractuscontext/wine-darwin-nix/releases/tag/wine-11.22) |
 
-### 2. Run the stuff
+### 2. Run the Stuff
 
-Unzip your download, then:
+> [!IMPORTANT]
+> **Wine 11.23 / 12.0+ prerequisite:** You need to boot into macOS Recovery and run `csrutil enable --without debug`. Alternatively, you can also [disable SIP & AMFI](docs/amfi-debugging.md#b-just-turn-off-amfi) entirely. Otherwise, macOS will kill Wine 11.23+ at launch due to entitlement requirements.
+
+Unzip your download, then run in Terminal:
 
 ```bash
-xattr -dr com.apple.quarantine wine-*/    # Unquarantine binary
-./wine-*/bin/wine wineboot -u             # Update your prefix, if you've used another Wine build before
-./wine-*/bin/wine clock                   # Run any program you like
-```
+# 1. Authorize (choose your version)
+xattr -dr com.apple.quarantine {wine-path-here}/   # Wine 11.0 – 11.22 (one time)
+sudo ./{wine-path-here}/bin/run-this-before-wine   # Wine 11.23 / 12.0+ (after every reboot)
 
-> [!WARNING]
-> Wine 11.23 / 12.0+ won't start until you turn off SIP and AMFI, because it needs an entitlement that only Apple can grant:
->
-> ```bash
-> csrutil disable                                    # in Recovery
-> sudo nvram boot-args="amfi_get_out_of_my_way=1"    # then reboot
-> ```
->
-> If you'd rather keep AMFI on, run `csrutil enable --without debug` in Recovery instead, then after every reboot:
->
-> ```bash
-> sudo ./wine-*/bin/wine-amfi-allow    # allow only this Wine
-> ```
->
-> See [`amfi-allow`](docs/amfi-debugging.md#a-amfi-allow-recommended) for details.
+# 2. Launch
+./{wine-path-here}/bin/wine wineboot -u            # Optional: update prefix from older Wine
+./{wine-path-here}/bin/wine clock                  # Run your program
+```
 
 ## Getting Started (for Nix users)
 
