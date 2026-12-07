@@ -135,6 +135,7 @@ let
         aarch64WineDeps = newestArm64.targetDeps;
         x86_64VulkanDriver = newestX86_64.vulkanDriver;
         aarch64VulkanDriver = newestArm64.vulkanDriver;
+        inherit (packages) amfi-allow;
       };
     };
 in

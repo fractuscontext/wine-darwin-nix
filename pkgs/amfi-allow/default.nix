@@ -53,6 +53,8 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
     install -Dm755 amfi-allow "$out/bin/amfi-allow"
     codesign -f -s - "$out/bin/amfi-allow"
+    # MIT asks for the notice to travel with copies, like the portable zip's
+    install -Dm644 LICENSE "$out/share/licenses/amfi-allow/LICENSE"
     runHook postInstall
   '';
 

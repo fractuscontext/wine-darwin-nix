@@ -20,6 +20,8 @@
   # The Vulkan driver each line uses (its passthru.vulkanDriver): MoltenVK or KosmicKrisp
   x86_64VulkanDriver,
   aarch64VulkanDriver,
+  # Shipped in ARM64 zips as bin/wine-amfi-allow, see create-portable.sh
+  amfi-allow,
 }:
 
 let
@@ -57,6 +59,7 @@ writeShellApplication {
     x86_64VulkanDriver=${x86_64VulkanDriver}
     aarch64VulkanDriver=${aarch64VulkanDriver}
     installNameTool=${darwin.cctools}/bin/install_name_tool
+    amfiAllow=${amfi-allow}
   ''
   + builtins.readFile ./create-portable.sh;
 
