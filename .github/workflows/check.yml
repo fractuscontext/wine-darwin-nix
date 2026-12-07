@@ -32,3 +32,14 @@ jobs:
 
       - name: Config
         run: nix build -L --no-link .#ccache.wine_11_22.configure .#ccache.wine_11_22-patched.configure .#ccache.wine-unstable.configure .#ccache.wine-unstable-patched.configure
+
+      # Check's cache is saved after Release Build's, so the next release restores it: keep
+      # the toolchains it restored, or its GC drops them (see Keep Toolchains in
+      # release-build.yml). --max-jobs 0 only links what's already in the store
+      - name: Keep Toolchains
+        if: ${{ !cancelled() }}
+        run: |
+          for attr in llvm_15-arm64 llvm-mingw mingw-w64 fex fex.runtimes dxmt_0_81.arm64 dxmt_0_81.i386 wine_11_23 winemetalgl; do
+            nix build --max-jobs 0 --out-link "$RUNNER_TEMP/keep/$attr" ".#ccache.$attr" 2>/dev/null ||
+              echo "$attr isn't in the store, not kept"
+          done

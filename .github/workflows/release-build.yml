@@ -101,6 +101,19 @@ jobs:
           if [ -d "$out/lib/wine/x86_64-unix" ]; then arch=x86_64; else arch=arm64; fi
           { echo "out=$out"; echo "patched=$patched"; echo "arch=$arch"; } >> "$GITHUB_OUTPUT"
 
+      # Before saving the Nix store, cache-nix-action garbage-collects it down to 8G, and
+      # `--no-link` leaves nothing rooted, so every toolchain got deleted and rebuilt next
+      # run (about an hour, 27 minutes of it LLVM 15). A result symlink is a GC root, so
+      # these stay. --max-jobs 0 only links what's already in the store: a toolchain this
+      # run didn't build (e.g. on an x86_64 release) is skipped, never built
+      - name: Keep Toolchains
+        if: ${{ !cancelled() }}
+        run: |
+          for attr in llvm_15-arm64 llvm-mingw mingw-w64 fex fex.runtimes dxmt_0_81.arm64 dxmt_0_81.i386 wine_11_23 winemetalgl; do
+            nix build --max-jobs 0 --out-link "$RUNNER_TEMP/keep/$attr" ".#ccache.$attr" 2>/dev/null ||
+              echo "$attr isn't in the store, not kept"
+          done
+
       # Bundles the dylibs and writes the reproducible zips; the folder inside each is
       # the package's name, wine-11.23 or wine-patched-11.23
       - name: Zip
