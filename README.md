@@ -172,6 +172,7 @@ It builds from source with the same compilers as ARM64 Wine. Old games that ask 
 | Component | Troubleshooting & Verification |
 | --- | --- |
 | **FEX / Rosetta** | [Is x86 code translated by FEX or Rosetta 2?](docs/fex-verification.md) |
+| **Wine & ARM64 features** | [Does Wine see the host's ARM64 CPU features properly](docs/id-regs-verification.md) |
 | **MoltenVK / KosmicKrisp / DXMT** | [Are the Vulkan and Direct3D 11 backends loaded?](docs/dxmt-verification.md) |
 | **Steam / CEF** | [Why does out-of-process GPU rendering fail?](docs/steam-cef-debugging.md) |
 | **AMFI & Wine 11.23 / 12.0+** | [Why is the ARM64 loader stopped with `Killed: 9`?](docs/amfi-debugging.md) |
