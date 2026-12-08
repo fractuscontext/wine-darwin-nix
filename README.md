@@ -37,7 +37,7 @@ Proudly built with [![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&lo
 | **OpenGL** (and DirectX 1 - 9) | `-patched.zip`: up to 4.6 with WineMetalGL (Metal) <br> Unpatched: Apple's outdated OpenGL | Apple's outdated OpenGL (2.1 compatibility) |
 | **Vulkan** | KosmicKrisp | MoltenVK |
 | **Steam & CEF** | Working in `-patched.zip` (Metal GPU) | Working in `-patched.zip` (Metal GPU, 11.19+) |
-| **Download Link** | [![Download latest](https://img.shields.io/github/v/release/fractuscontext/wine-darwin-nix?label=download&logo=github)](https://github.com/fractuscontext/wine-darwin-nix/releases/latest) | [![Download wine-11.22](https://img.shields.io/badge/download-wine--11.22-blue?logo=github)](https://github.com/fractuscontext/wine-darwin-nix/releases/tag/wine-11.22) |
+| **Download Link** | [![Latest release](https://img.shields.io/github/v/release/fractuscontext/wine-darwin-nix?label=download)](https://github.com/fractuscontext/wine-darwin-nix/releases/latest) | [![Download wine-11.22](https://img.shields.io/badge/download-wine--11.22-blue?logo=github)](https://github.com/fractuscontext/wine-darwin-nix/releases/tag/wine-11.22) |
 
 ### 2. Run the Stuff
 
