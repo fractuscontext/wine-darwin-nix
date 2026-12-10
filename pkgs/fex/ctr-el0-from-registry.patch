@@ -1,0 +1,36 @@
+diff --git a/Source/Common/HostFeatures.h b/Source/Common/HostFeatures.h
+index 6328d07..781cfc8 100644
+--- a/Source/Common/HostFeatures.h
++++ b/Source/Common/HostFeatures.h
+@@ -672,6 +672,7 @@ public:
+ 
+   MIDRReg MIDR;
+   SVEVLReg SVEVL;
++  uint64_t CTRReg {};
+ 
+   static_assert(FEXCore::ToUnderlying(Feature::MAX) < 128);
+   static_assert((FEXCore::ToUnderlying(Feature::MAX) / (sizeof(uint64_t) * 8)) == 1);
+@@ -697,8 +698,9 @@ public:
+   }
+ 
+   FEXCore::CPUID::ARMFeatureRegisters GetCPUIDFeatureRegisters() const {
+-    uint64_t CTR = 0;
+-#if defined(ARCHITECTURE_arm64) && !defined(VIXL_SIMULATOR)
++    uint64_t CTR = CTRReg;
++    // On Windows, CTR_EL0 comes from the registry instead: macOS traps EL0 reads of it
++#if defined(ARCHITECTURE_arm64) && !defined(VIXL_SIMULATOR) && !defined(_WIN32)
+     __asm volatile("mrs %[ctr], ctr_el0" : [ctr] "=r"(CTR));
+ #endif
+ 
+diff --git a/Source/Windows/Common/CPUFeatures.cpp b/Source/Windows/Common/CPUFeatures.cpp
+index 75a5237..822ecbe 100644
+--- a/Source/Windows/Common/CPUFeatures.cpp
++++ b/Source/Windows/Common/CPUFeatures.cpp
+@@ -60,6 +60,7 @@ public:
+     ZFR0.SetReg(ReadRegU64(Key, "CP 4024"));
+     SMFR0.SetReg(ReadRegU64(Key, "CP 4025"));
+     DCZID.SetReg(Get_DCZID_EL0());
++    CTRReg = ReadRegU64(Key, "CP 5801");
+     FillFeatureFlags();
+   }
+ };

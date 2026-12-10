@@ -63,6 +63,10 @@ stdenv.mkDerivation (finalAttrs: {
     '';
   };
 
+  # FEX 2612 reads CTR_EL0 directly at startup (GetCPUIDFeatureRegisters), which macOS
+  # traps; take it from Wine's registry like FEX's other Windows ID registers
+  patches = [ ./ctr-el0-from-registry.patch ];
+
   # The DLLs link FEX's own CRT in place of the UCRT; nixpkgs' libc++ for MinGW also
   # imports these two from the UCRT (in its number formatting), so FEX's CRT gets them
   # too. The "C" locale is the only one
