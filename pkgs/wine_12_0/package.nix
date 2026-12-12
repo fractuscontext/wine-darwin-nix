@@ -85,10 +85,12 @@ pkgs-aarch64.stdenvNoCC.mkDerivation (finalAttrs: {
 
   # Part of FEX support, not an optional patch: Wine on macOS doesn't fill the ARM64 ID
   # registers, which FEX reads its host features from. Without them x86 programs lose SSE4.2
-  # and AES, and FEX its fast atomics
-  patches = [
-    ./macos-id-regs.patch
-  ];
+  # and AES, and FEX its fast atomics.
+  # Applied with tryPatch (nix/try-patch.nix) in prePatch, before the optional patches, so a
+  # patch that no longer fits a new release is skipped whole instead of failing the build
+  prePatch = import ../../nix/try-patch.nix + ''
+    tryPatch macos-id-regs ${./macos-id-regs.patch}
+  '';
 
   strictDeps = true;
 

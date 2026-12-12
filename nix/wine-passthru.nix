@@ -100,26 +100,8 @@ in
     in
     finalAttrs.finalPackage.overrideAttrs (old: {
       pname = "${old.pname}-patched";
-      postPatch = ''
-        touch ${applied}
-        # tryPatch NAME FILE...: apply every file, or none of them
-        tryPatch() {
-          local name=$1 f done=()
-          shift
-          for f in "$@"; do
-            if patch -p1 --dry-run -s < "$f" > /dev/null 2>&1; then
-              patch -p1 -s --no-backup-if-mismatch < "$f"
-              done+=("$f")
-            else
-              for ((i = ''${#done[@]} - 1; i >= 0; i--)); do patch -p1 -R -s --no-backup-if-mismatch < "''${done[i]}"; done
-              echo "tryPatches: skipping $name, which doesn't apply to Wine ${finalAttrs.version}"
-              return 0
-            fi
-          done
-          echo "tryPatches: applied $name"
-          echo "$name" >> ${applied}
-        }
-      ''
+      postPatch =
+        import ./try-patch.nix
       + lib.concatMapStrings (
         p: "tryPatch ${p.name} ${lib.concatMapStringsSep " " (f: "${f}") p.patches}
 "
