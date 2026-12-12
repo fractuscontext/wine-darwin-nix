@@ -2,26 +2,17 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Every FEX release in sources.json, built by package.nix without patches, as fex_<version>
-# (fex_2611_1), and `fex`, the newest. A release's entry is the hash of its source (with the
-# submodules package.nix fetches) and the commit its tag points to; `nix run .#fex.update`
-# rewrites the file from FEX's tags (update.nix).
+# FEX from its main branch, as `fex`: sources.json pins one commit (its version, rev and the
+# hash of its source with the submodules dll.nix fetches), and `nix run .#fex.update` moves it
+# to main's newest commit (update.nix). FEX rarely breaks between commits, so unlike Wine it
+# tracks main rather than every release.
 #
-# The top-level default.nix merges this set into its packages. Its names come from
-# sources.json alone, so take callPackage from nixpkgs, not the repo's own, whose arguments
-# would depend on these names: from pkgs-fex, a nixpkgs with the ARM64EC MinGW platform.
+# The top-level default.nix merges this set into its packages, so take callPackage from
+# nixpkgs, not the repo's own: from pkgs-fex, a nixpkgs with the ARM64EC MinGW platform.
 { lib, callPackage }:
 
-let
-  sources = lib.importJSON ./sources.json;
-  build = version: callPackage ./package.nix ({ inherit version; } // sources.${version});
-  newest = lib.last (lib.sort lib.versionOlder (lib.attrNames sources));
-in
-lib.mapAttrs' (
-  version: _: lib.nameValuePair "fex_${lib.replaceStrings [ "." ] [ "_" ] version}" (build version)
-) sources
-// {
-  fex = (build newest).overrideAttrs (old: {
+{
+  fex = (callPackage ./package.nix (lib.importJSON ./sources.json)).overrideAttrs (old: {
     passthru = old.passthru // {
       update = callPackage ./update.nix { };
     };

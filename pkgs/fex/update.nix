@@ -2,10 +2,9 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 
-# `nix run .#fex.update -- [oldest version]`, from the repo: rewrites pkgs/fex/sources.json with
-# every FEX release tag (FEX-<yymm>[.<n>]) from that version up, 2611 by default, since older
-# releases don't build with package.nix. Versions already listed keep their hash; a new one is
-# fetched once for its hash, and left out with a warning if that fails.
+# `nix run .#fex.update`, from the repo: points pkgs/fex/sources.json at the newest commit on
+# FEX's main branch. The version is <newest release>-unstable-<commit date>, and the source is
+# fetched once for its hash.
 {
   writeShellApplication,
   gh,
@@ -19,34 +18,32 @@ writeShellApplication {
     jq
   ];
   text = ''
-    oldest=''${1:-2611}
     repo=$(git rev-parse --show-toplevel)
     sources=$repo/pkgs/fex/sources.json
 
-    gh api repos/fex-emu/fex/tags --paginate --jq '.[] | "\(.name) \(.commit.sha)"' |
-      sed -nE 's/^FEX-([0-9]{4}(\.[0-9]+)?) ([0-9a-f]{40})$/\1 \3/p' |
-      sort -V |
-      while read -r version rev; do
-        [ "$(printf '%s\n%s\n' "$oldest" "$version" | sort -V | head -n 1)" = "$oldest" ] || continue
-        hash=$(jq -r --arg v "$version" '.[$v].hash // empty' "$sources")
-        if [ -z "$hash" ]; then
-          echo "fetching FEX $version" >&2
-          # An empty hash makes Nix fetch the source and print the hash it got
-          hash=$(nix build --no-link --impure --expr "
-            let p = (builtins.getFlake \"$repo\").packages.aarch64-darwin;
-            in (p.fex.override {
-              version = \"$version\"; rev = \"$rev\"; hash = \"\";
-            }).src" 2>&1 | sed -n 's/^ *got: *//p' || true)
-          if [ -z "$hash" ]; then
-            echo "FEX $version: fetching the source failed, left out" >&2
-            continue
-          fi
-        fi
-        jq -n --arg v "$version" --arg h "$hash" --arg r "$rev" '{ ($v): { hash: $h, rev: $r } }'
-      done |
-      jq -s 'add // {}' > "$sources.new"
+    read -r rev date < <(gh api repos/fex-emu/fex/commits/main --jq '"\(.sha) \(.commit.committer.date[:10])"')
+    if [ "$rev" = "$(jq -r .rev "$sources")" ]; then
+      echo "FEX is already at main ($rev)"
+      exit 0
+    fi
+    release=$(gh api repos/fex-emu/fex/tags --paginate --jq '.[].name' |
+      sed -nE 's/^FEX-([0-9]{4}(\.[0-9]+)?)$/\1/p' | sort -V | tail -n 1)
+    version="$release-unstable-$date"
 
-    mv "$sources.new" "$sources"
-    jq -r 'keys_unsorted[]' "$sources"
+    echo "fetching FEX $version ($rev)" >&2
+    # An empty hash makes Nix fetch the source and print the hash it got
+    hash=$(nix build --no-link --impure --expr "
+      let p = (builtins.getFlake \"$repo\").packages.aarch64-darwin;
+      in (p.fex.override {
+        version = \"$version\"; rev = \"$rev\"; hash = \"\";
+      }).src" 2>&1 | sed -n 's/^ *got: *//p' || true)
+    if [ -z "$hash" ]; then
+      echo "FEX $version: fetching the source failed" >&2
+      exit 1
+    fi
+
+    jq -n --arg v "$version" --arg r "$rev" --arg h "$hash" \
+      '{ version: $v, rev: $r, hash: $h }' > "$sources"
+    echo "FEX $version"
   '';
 }

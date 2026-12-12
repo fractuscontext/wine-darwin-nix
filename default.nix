@@ -56,12 +56,11 @@ let
       ;
     dxmt = packages.dxmt_0_80;
   };
-  # 11.23 is frozen, and so are its add-ons: FEX 2612, and WineMetalGL 4.6.0 built against
-  # 11.23's own headers. Wine 12 takes the newest of each
+  # 11.23 is frozen, and so is its WineMetalGL: 4.6.0, built against 11.23's own headers.
+  # Wine 12 takes the newest. FEX, which tracks main, is the same for both
   wine_11_23 = import ./pkgs/wine_11_23 (
     arm64Wine
     // {
-      fex = packages.fex_2612;
       winemetalgl =
         (packages.winemetalgl.override {
           wineSrc = wine.fetchSource (lib.head (lib.importJSON ./pkgs/wine_11_23/sources.json));
@@ -125,7 +124,7 @@ let
         wine = newestArm64;
       };
     }
-    # FEX, which runs x86 programs on ARM64 Wine: fex and fex_<version>
+    # FEX, which runs x86 programs on ARM64 Wine: fex, from FEX's main branch
     // import ./pkgs/fex {
       inherit lib;
       inherit (pkgs-fex) callPackage;

@@ -13,7 +13,7 @@
   symlinkJoin,
   linkFarmFromDrvs,
   pkgsCross,
-  # One entry of sources.json
+  # sources.json
   version,
   hash,
   rev,

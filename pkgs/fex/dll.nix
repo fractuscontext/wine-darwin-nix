@@ -17,7 +17,7 @@
   cmake,
   ninja,
   python3,
-  # One entry of sources.json
+  # sources.json
   version,
   hash,
   rev,
@@ -39,8 +39,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "FEX-Emu";
     repo = "FEX";
-    tag = "FEX-${finalAttrs.version}";
-    inherit hash;
+    inherit rev hash;
 
     # Only the submodules this build uses, as in nixpkgs' fex package; the test
     # binary repositories alone are hundreds of MB
@@ -62,10 +61,6 @@ stdenv.mkDerivation (finalAttrs: {
       rm -r External/vixl/src/aarch32 External/vixl/test
     '';
   };
-
-  # FEX 2612 reads CTR_EL0 directly at startup (GetCPUIDFeatureRegisters), which macOS
-  # traps; take it from Wine's registry like FEX's other Windows ID registers
-  patches = [ ./ctr-el0-from-registry.patch ];
 
   # The DLLs link FEX's own CRT in place of the UCRT; nixpkgs' libc++ for MinGW also
   # imports these two from the UCRT (in its number formatting), so FEX's CRT gets them
@@ -132,7 +127,7 @@ stdenv.mkDerivation (finalAttrs: {
   meta = {
     description = "FEX x86 emulator DLL for ARM64 Wine (lib${dll}.dll)";
     homepage = "https://fex-emu.com/";
-    changelog = "https://github.com/FEX-Emu/FEX/releases/tag/FEX-${finalAttrs.version}";
+    changelog = "https://github.com/FEX-Emu/FEX/commits/${rev}";
     license = lib.licenses.mit;
     sourceProvenance = [ lib.sourceTypes.fromSource ];
     platforms = [

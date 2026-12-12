@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+// SPDX-FileCopyrightText: 2026 Claire Tam <claire2026t@posteo.net>
+// SPDX-License-Identifier: MIT
+-->
+<!-- Spins a triangle with WebGL and logs the GPU's name and the frame rate every second -->
+<meta charset="utf-8">
+<title>cef-test</title>
+
+<body style="font: 20px sans-serif; background: #fff">
+  <p>The wealth of those societies in which the capitalist mode of production prevails, presents itself as "an immense
+    accumulation of commodities."</p>
+  <p lang="ja">吾輩は猫である。名前はまだ無い。</p>
+  <canvas id="canvas" width="500" height="250"></canvas>
+  <pre id="status"></pre>
+  <script>
+    const gl = canvas.getContext("webgl2");
+    const shader = (type, source) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, source);
+      gl.compileShader(s);
+      return s;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+    attribute vec2 corner; uniform float angle; varying vec2 colour;
+    void main() {
+      colour = corner * .5 + .5;
+      gl_Position = vec4(mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * corner * .8, 0, 1);
+    }`));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+    precision mediump float; varying vec2 colour;
+    void main() { gl_FragColor = vec4(colour, .6, 1); }`));
+    gl.bindAttribLocation(program, 0, "corner");
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 1, -1, -1, 1, -1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const gpu = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+    const angle = gl.getUniformLocation(program, "angle");
+    let frames = 0, since = performance.now();
+    function draw(now) {
+      gl.clearColor(.1, .1, .1, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(angle, now / 700);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      frames++;
+      if (now - since > 1000) {
+        const result = `${(frames * 1000 / (now - since)).toFixed(1)} fps on ${gpu}`;
+        document.getElementById("status").textContent = result;
+        console.log("cef-test: " + result);
+        frames = 0;
+        since = now;
+      }
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
