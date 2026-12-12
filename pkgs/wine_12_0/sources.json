@@ -1,8 +1,8 @@
 [
   {
-    "version": "12.0-rc1",
-    "url": "https://gitlab.winehq.org/wine/wine/-/archive/wine-12.0-rc1/wine-wine-12.0-rc1.tar.gz",
-    "hash": "sha256-yFYQYbP0DqVZNxwkcOkVpNmABjW8nKz5QX3z/x7uNCw=",
+    "version": "12.0-rc2",
+    "url": "https://gitlab.winehq.org/wine/wine/-/archive/wine-12.0-rc2/wine-wine-12.0-rc2.tar.gz",
+    "hash": "sha256-OtBXlOnZUNBiKQgeqGa3gwEUjRVckmhM38NdIUGuCw4=",
     "type": "tarball"
   }
 ]
