@@ -35,7 +35,7 @@ jobs:
         with:
           ref: main
 
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@v36
 
       - name: Update Releases
         id: pin
