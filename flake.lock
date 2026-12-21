@@ -95,23 +95,6 @@
         "type": "github"
       }
     },
-    "mac-bundler": {
-      "inputs": {
-        "git-hooks": "git-hooks_2",
-        "nixpkgs": [
-          "nixpkgs-darwin"
-        ]
-      },
-      "locked": {
-        "path": "./nix-dylibbundler",
-        "type": "path"
-      },
-      "original": {
-        "path": "./nix-dylibbundler",
-        "type": "path"
-      },
-      "parent": []
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795761588,
@@ -167,28 +150,10 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
-        "mac-bundler": "mac-bundler",
         "nixpkgs": "nixpkgs",
         "nixpkgs-darwin": "nixpkgs-darwin",
-        "nixpkgs-fex": "nixpkgs-fex",
-        "xcrun-metal": "xcrun-metal"
+        "nixpkgs-fex": "nixpkgs-fex"
       }
-    },
-    "xcrun-metal": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "./xcrun-metal",
-        "type": "path"
-      },
-      "original": {
-        "path": "./xcrun-metal",
-        "type": "path"
-      },
-      "parent": []
     }
   },
   "root": "root",

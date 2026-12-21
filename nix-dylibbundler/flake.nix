@@ -32,34 +32,9 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          python = pkgs.python3Packages;
         in
         {
-          default = python.buildPythonPackage {
-            pname = "nix-dylibbundler";
-            version = "0.1.0";
-            pyproject = true;
-            src = ./.;
-            build-system = [ python.setuptools ];
-            dependencies = [
-              python.typer
-              python.pytest
-            ];
-
-            meta = with pkgs.lib; {
-              description = "";
-              homepage = "https://github.com/fractuscontext/nix-dylibbundler";
-              license = licenses.gpl3Only;
-              mainProgram = "nix-dylibbundler";
-              maintainers = [
-                {
-                  name = "Claire Tam";
-                  email = "claire2026t@posteo.net";
-                }
-              ];
-            };
-
-          };
+          default = pkgs.callPackage ./package.nix { };
         }
       );
 
