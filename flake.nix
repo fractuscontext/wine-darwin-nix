@@ -15,16 +15,6 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-    mac-bundler = {
-      url = "path:./nix-dylibbundler";
-      inputs.nixpkgs.follows = "nixpkgs-darwin";
-    };
-
-    xcrun-metal = {
-      url = "path:./xcrun-metal";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -62,8 +52,10 @@
                 inherit pkgs;
                 pkgs-x86_64 = inputs.nixpkgs-darwin.legacyPackages.x86_64-darwin;
                 pkgs-fex = inputs.nixpkgs-fex.legacyPackages.${system};
-                nix-dylibbundler = inputs.mac-bundler.packages.${system}.default;
-                xcrun-metal = inputs.xcrun-metal.packages.${system}.default;
+                nix-dylibbundler =
+                  inputs.nixpkgs-darwin.legacyPackages.${system}.callPackage ./nix-dylibbundler/package.nix
+                    { };
+                xcrun-metal = pkgs.callPackage ./xcrun-metal/package.nix { };
               }
               // args
             );
